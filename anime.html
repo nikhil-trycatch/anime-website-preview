@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AniRec ✦ Anime Recommendations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@300;400;600;700&family=Righteous&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS RESET & ROOT ===== */
+        :root {
+            --primary: #ff2d95;
+            --secondary: #7b2dff;
+            --accent: #00e5ff;
+            --dark: #0a0a1a;
+            --darker: #06060f;
+            --card-bg: #12122a;
+            --text: #e0e0f0;
+            --gold: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-animation .star {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: var(--brightness); transform: scale(1.2); }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 120px; height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            border-radius: 50%;
+            animation: shoot 4s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-35deg); opacity: 0; }
+            5% { opacity: 1; }
+            15% { transform: translateX(400px) translateY(200px) rotate(-35deg); opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            position: fixed; top: 0; left: 0;
+            width: 100%; z-index: 1000;
+            background: rgba(6, 6, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 45, 149, 0.2);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        nav.scrolled {
+            box-shadow: 0 4px 30px rgba(255, 45, 149, 0.15);
+        }
+
+        .logo {
+            font-family: 'Bangers', cursive;
+            font-size: 2rem;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            position: relative;
+        }
+
+        .logo span {
+            font-family: 'Righteous', sans-serif;
+            font-size: 0.7em;
+            -webkit-text-fill-color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex; gap: 2rem; list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 0.95rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger {
+            display: none;
+            flex-direction: column; gap: 5px;
+            cursor: pointer; background: none; border: none;
+        }
+        .hamburger span {
+            width: 28px; height: 3px;
+            background: var(--text); border-radius: 3px;
+            transition: 0.3s;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(123, 45, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 45, 149, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+        .hero h1 {
+            font-family: 'Bangers', cursive;
+            font-size: 4.5rem;
+            letter-spacing: 5px;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ff2d95, #ff6ec4, #7b2dff, #00e5ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(224, 224, 240, 0.8);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 14px 45px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem; font-weight: 600;
+            color: white;
+            border: none; border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            z-index: 1;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255, 45, 149, 0.4);
+        }
+
+        .hero-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s;
+        }
+
+        .hero-btn:hover::before { left: 100%; }
+
+        .hero-images {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-img-card {
+            width: 140px; height: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 45, 149, 0.3);
+            animation: float var(--float-dur) ease-in-out infinite;
+            animation-delay: var(--float-delay);
+            transition: transform 0.3s;
+        }
+
+        .hero-img-card:hover { transform: scale(1.08); }
+
+        .hero-img-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* ===== SECTION STYLES ===== */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Bangers', cursive;
+            font-size: 3rem;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(255, 45, 149, 0.3);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-weight: 300;
+            color: rgba(224, 224, 240, 0.6);
+            margin-bottom: 3rem;
+            font-size: 1rem;
+        }
+
+        /* ===== GENRE FILTER ===== */
+        .genre-filter {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 3rem;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .genre-btn {
+            padding: 10px 24px;
+            border: 1.5px solid rgba(255, 45, 149, 0.3);
+            border-radius: 50px;
+            background: rgba(18, 18, 42, 0.6);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .genre-btn:hover, .genre-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 45, 149, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .genre-btn .emoji { margin-right: 6px; }
+
+        /* ===== ANIME GRID ===== */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .anime-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(123, 45, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardIn 0.5s forwards;
+        }
+
+        .anime-card:nth-child(1) { animation-delay: 0.05s; }
+        .anime-card:nth-child(2) { animation-delay: 0.1s; }
+        .anime-card:nth-child(3) { animation-delay: 0.15s; }
+        .anime-card:nth-child(4) { animation-delay: 0.2s; }
+        .anime-card:nth-child(5) { animation-delay: 0.25s; }
+        .anime-card:nth-child(6) { animation-delay: 0.3s; }
+        .anime-card:nth-child(7) { animation-delay: 0.35s; }
+        .anime-card:nth-child(8) { animation-delay: 0.4s; }
+
+        @keyframes cardIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(255, 45, 149, 0.2),
+                        0 0 0 1px rgba(255, 45, 149, 0.3);
+        }
+
+        .anime-card .card-image {
+            position: relative;
+            height: 340px;
+            overflow: hidden;
+        }
+
+        .anime-card .card-image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .anime-card:hover .card-image img { transform: scale(1.1); }
+
+        .card-image .overlay {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 60%;
+            background: linear-gradient(transparent, var(--card-bg));
+        }
+
+        .card-image .rating {
+            position: absolute;
+            top: 12px; right: 12px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .card-image .rating .star { color: var(--gold); }
+
+        .card-image .episode-badge {
+            position: absolute;
+            top: 12px; left: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .card-body { padding: 1.2rem 1.5rem 1.5rem; }
+
+        .card-body h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-body .genres {
+            display: flex; flex-wrap: wrap; gap: 6px;
+            margin-bottom: 0.8rem;
+        }
+
+        .card-body .genre-tag {
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            background: rgba(123, 45, 255, 0.15);
+            color: #c4a1ff;
+            border: 1px solid rgba(123, 45, 255, 0.2);
+        }
+
+        .card-body .description {
+            font-size: 0.82rem;
+            color: rgba(224, 224, 240, 0.5);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-body .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .card-footer .studio {
+            font-size: 0.78rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .card-footer .year {
+            font-size: 0.78rem;
+            color: rgba(224,224,240,0.4);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 24px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 45, 149, 0.2);
+            box-shadow: 0 30px 100px rgba(255, 45, 149, 0.15);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10;
+            transition: 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-banner {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-banner img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-banner .overlay {
+            position: absolute; bottom: 0; left: 0;
+            width: 100%; height: 70%;
+            background: linear-gradient(transparent, var(--card-bg));
+        }
+
+        .modal-content { padding: 0 2rem 2rem; margin-top: -3rem; position: relative; }
+
+        .modal-content h2 {
+            font-family: 'Bangers', cursive;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-meta {
+            display: flex; flex-wrap: wrap; gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .modal-meta span {
+            display: flex; align-items: center; gap: 5px;
+            color: rgba(224,224,240,0.6);
+        }
+
+        .modal-meta .highlight { color: var(--accent); font-weight: 600; }
+
+        .modal-genres {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-genres .genre-tag {
+            padding: 5px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            background: rgba(255, 45, 149, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(255, 45, 149, 0.2);
+        }
+
+        .modal-description {
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: rgba(224,224,240,0.7);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-box .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Righteous', sans-serif;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.75rem;
+            color: rgba(224,224,240,0.4);
+            margin-top: 4px;
+        }
+
+        /* ===== TOP PICKS CAROUSEL ===== */
+        .top-picks-section {
+            background: linear-gradient(180deg, transparent, rgba(123, 45, 255, 0.05), transparent);
+        }
+
+        .carousel-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 1.5rem;
+            animation: scroll 30s linear infinite;
+            width: max-content;
+        }
+
+        .carousel-track:hover { animation-play-state: paused; }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .carousel-card {
+            flex-shrink: 0;
+            width: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 45, 149, 0.15);
+            transition: 0.3s;
+        }
+
+        .carousel-card:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .carousel-card img {
+            width: 100%; height: 280px;
+            object-fit: cover;
+        }
+
+        .carousel-card .carousel-info {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 2.5rem 0.8rem 0.8rem;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+        }
+
+        .carousel-card .carousel-info h4 {
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+
+        /* ===== RANDOM RECOMMEND ===== */
+        .random-section {
+            text-align: center;
+        }
+
+        .random-btn {
+            padding: 16px 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .random-btn:hover {
+            background: var(--accent);
+            color: var(--dark);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .random-result {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .random-result .anime-card {
+            max-width: 300px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative; z-index: 1;
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        footer .footer-logo {
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        footer p {
+            font-size: 0.8rem;
+            color: rgba(224,224,240,0.3);
+        }
+
+        footer .social-links {
+            display: flex; justify-content: center; gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        footer .social-links a {
+            color: rgba(224,224,240,0.4);
+            text-decoration: none;
+            font-size: 1.3rem;
+            transition: 0.3s;
+        }
+
+        footer .social-links a:hover { color: var(--primary); }
+
+        /* ===== LOADING SPINNER ===== */
+        .loader {
+            display: none;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .loader.active { display: flex; }
+
+        .loader .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(255, 45, 149, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== NO RESULTS ===== */
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            display: none;
+        }
+
+        .no-results.active { display: block; }
+
+        .no-results .emoji { font-size: 4rem; margin-bottom: 1rem; }
+        .no-results h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .no-results p { color: rgba(224,224,240,0.5); }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .section-title { font-size: 2.2rem; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .nav-links.open {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%; left: 0;
+                width: 100%;
+                background: rgba(6,6,15,0.97);
+                padding: 2rem;
+                gap: 1.5rem;
+                border-bottom: 1px solid rgba(255,45,149,0.2);
+            }
+            .anime-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.2rem;
+            }
+            .modal-stats { grid-template-columns: repeat(2, 1fr); }
+            .hero-img-card { width: 100px; height: 150px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2.2rem; }
+            .anime-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+            .anime-card .card-image { height: 240px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ANIMATED BACKGROUND ===== -->
+<div class="bg-animation" id="bgAnimation"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+    <div class="logo">ANIREC <span>✦</span></div>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#browse">Browse</a></li>
+        <li><a href="#top-picks">Top Picks</a></li>
+        <li><a href="#random">Surprise Me</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" onclick="toggleNav()">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>Discover Your Next Anime Obsession</h1>
+        <p>Explore curated anime recommendations by genre. From heart-pounding action to tear-jerking romance — find your perfect watch.</p>
+        <a href="#browse" class="hero-btn">🔥 Explore Anime</a>
+        <div class="hero-images" id="heroImages"></div>
+    </div>
+</section>
+
+<!-- ===== BROWSE SECTION ===== -->
+<section id="browse">
+    <h2 class="section-title">BROWSE BY GENRE</h2>
+    <p class="section-subtitle">Select a genre to discover amazing anime series & movies</p>
+
+    <div class="genre-filter" id="genreFilter"></div>
+    <div class="loader" id="loader"><div class="spinner"></div></div>
+    <div class="no-results" id="noResults">
+        <div class="emoji">😿</div>
+        <h3>No anime found!</h3>
+        <p>Try selecting a different genre</p>
+    </div>
+    <div class="anime-grid" id="animeGrid"></div>
+</section>
+
+<!-- ===== TOP PICKS CAROUSEL ===== -->
+<section class="top-picks-section" id="top-picks">
+    <h2 class="section-title">🏆 ALL-TIME TOP PICKS</h2>
+    <p class="section-subtitle">Legendary anime that every fan should experience</p>
+    <div class="carousel-wrapper">
+        <div class="carousel-track" id="carouselTrack"></div>
+    </div>
+</section>
+
+<!-- ===== RANDOM RECOMMENDATION ===== -->
+<section class="random-section" id="random">
+    <h2 class="section-title">🎲 FEELING LUCKY?</h2>
+    <p class="section-subtitle">Let fate decide your next watch</p>
+    <button class="random-btn" onclick="randomRecommend()">✨ Surprise Me!</button>
+    <div class="random-result" id="randomResult"></div>
+</section>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+        <div class="modal-banner">
+            <img id="modalImage" src="" alt="">
+            <div class="overlay"></div>
+        </div>
+        <div class="modal-content">
+            <h2 id="modalTitle"></h2>
+            <div class="modal-meta" id="modalMeta"></div>
+            <div class="modal-genres" id="modalGenres"></div>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="modal-stats" id="modalStats"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div class="footer-logo">ANIREC ✦</div>
+    <div class="social-links">
+        <a href="#">🐦</a>
+        <a href="#">📸</a>
+        <a href="#">💬</a>
+        <a href="#">📺</a>
+    </div>
+    <p>© 2025 AniRec — Made with ❤️ for anime fans everywhere</p>
+    <p style="margin-top:6px;">Anime images powered by Jikan API (MyAnimeList)</p>
+</footer>
+
+<script>
+// ===================================
+// 📦 ANIME DATABASE
+// ===================================
+const animeDatabase = [
+    // ---- ACTION ----
+    {
+        id: 1, title: "Attack on Titan",
+        genres: ["Action", "Drama", "Fantasy"],
+        rating: 9.0, episodes: 87, year: 2013,
+        studio: "Wit Studio / MAPPA",
+        image: "https://cdn.myanimelist.net/images/anime/10/47347l.jpg",
+        description: "In a world where humanity lives within enormous walled cities to protect themselves from Titans — gigantic humanoid creatures — young Eren Yeager vows to destroy every last Titan after a colossal one breaches the wall and destroys his home."
+    },
+    {
+        id: 2, title: "Demon Slayer",
+        genres: ["Action", "Supernatural", "Adventure"],
+        rating: 8.7, episodes: 44, year: 2019,
+        studio: "ufotable",
+        image: "https://cdn.myanimelist.net/images/anime/1286/99889l.jpg",
+        description: "Tanjiro Kamado, a kind-hearted boy, becomes a demon slayer after his family is slaughtered and his younger sister Nezuko is turned into a demon. He embarks on a perilous journey to find a cure and avenge his family."
+    },
+    {
+        id: 3, title: "Jujutsu Kaisen",
+        genres: ["Action", "Supernatural", "Horror"],
+        rating: 8.8, episodes: 47, year: 2020,
+        studio: "MAPPA",
+        image: "https://cdn.myanimelist.net/images/anime/1171/109222l.jpg",
+        description: "Yuji Itadori, a high schooler with extraordinary physical abilities, joins a secret organization of Jujutsu Sorcerers to eliminate a powerful Curse called Ryomen Sukuna, of whom Yuji becomes the host."
+    },
+    {
+        id: 4, title: "One Punch Man",
+        genres: ["Action", "Comedy", "Sci-Fi"],
+        rating: 8.5, episodes: 24, year: 2015,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/12/73235l.jpg",
+        description: "Saitama is a hero who can defeat any opponent with a single punch but seeks a worthy foe. Despite his overwhelming power, he faces the mundane frustrations of everyday life and a hero association that doesn't take him seriously."
+    },
+    {
+        id: 5, title: "Vinland Saga",
+        genres: ["Action", "Adventure", "Drama"],
+        rating: 8.8, episodes: 48, year: 2019,
+        studio: "Wit Studio",
+        image: "https://cdn.myanimelist.net/images/anime/1500/103005l.jpg",
+        description: "Young Thorfinn grows up among Vikings, dreaming of vengeance against the man who killed his father. As he follows the mercenary band led by his father's killer, he discovers the true meaning of a warrior's life and questions the cycle of violence."
+    },
+    // ---- ROMANCE ----
+    {
+        id: 6, title: "Your Lie in April",
+        genres: ["Romance", "Drama", "Music"],
+        rating: 8.7, episodes: 22, year: 2014,
+        studio: "A-1 Pictures",
+        image: "https://cdn.myanimelist.net/images/anime/3/67177l.jpg",
+        description: "Piano prodigy Kousei Arima loses his ability to hear the sound of his piano after his mother's death. His life changes when he meets Kaori Miyazono, a free-spirited violinist who helps him rediscover his love for music."
+    },
+    {
+        id: 7, title: "Toradora!",
+        genres: ["Romance", "Comedy", "Slice of Life"],
+        rating: 8.2, episodes: 25, year: 2008,
+        studio: "J.C.Staff",
+        image: "https://cdn.myanimelist.net/images/anime/13/22128l.jpg",
+        description: "Ryuuji Takasu and Taiga Aisaka are an unlikely duo who team up to help each other confess to their respective crushes. Along the way, they discover that love isn't always where you expect to find it."
+    },
+    {
+        id: 8, title: "Horimiya",
+        genres: ["Romance", "Comedy", "Slice of Life"],
+        rating: 8.2, episodes: 13, year: 2021,
+        studio: "CloverWorks",
+        image: "https://cdn.myanimelist.net/images/anime/1695/111486l.jpg",
+        description: "Kyouko Hori and Izumi Miyamura are classmates who discover each other's hidden sides outside of school. Their unexpected friendship quickly blossoms into a heartwarming romance that changes both their lives."
+    },
+    {
+        id: 9, title: "Kaguya-sama: Love is War",
+        genres: ["Romance", "Comedy", "Psychological"],
+        rating: 8.9, episodes: 37, year: 2019,
+        studio: "A-1 Pictures",
+        image: "https://cdn.myanimelist.net/images/anime/1295/106551l.jpg",
+        description: "Student council president Miyuki Shirogane and vice president Kaguya Shinomiya are in love, but neither wants to confess first. They engage in elaborate mind games and schemes to make the other person confess their feelings."
+    },
+    // ---- FANTASY ----
+    {
+        id: 10, title: "Frieren: Beyond Journey's End",
+        genres: ["Fantasy", "Adventure", "Drama"],
+        rating: 9.1, episodes: 28, year: 2023,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
+        description: "After the hero party defeats the Demon King, the elven mage Frieren begins a journey to understand humanity and the meaning of the connections she made during their decade-long quest, reflecting on memory and time."
+    },
+    {
+        id: 11, title: "Mushoku Tensei",
+        genres: ["Fantasy", "Adventure", "Drama"],
+        rating: 8.5, episodes: 34, year: 2021,
+        studio: "Studio Bind",
+        image: "https://cdn.myanimelist.net/images/anime/1530/117776l.jpg",
+        description: "A jobless man is reincarnated into a magical world as Rudeus Greyrat. With memories of his past life, he vows to make the most of his second chance, mastering magic and building meaningful relationships."
+    },
+    {
+        id: 12, title: "Re:Zero",
+        genres: ["Fantasy", "Thriller", "Psychological"],
+        rating: 8.3, episodes: 50, year: 2016,
+        studio: "White Fox",
+        image: "https://cdn.myanimelist.net/images/anime/1522/128039l.jpg",
+        description: "Subaru Natsuki is transported to a fantasy world where he discovers he has the ability to return from death. He must use this power to protect those he loves while unraveling the mysteries of this dangerous new world."
+    },
+    {
+        id: 13, title: "Made in Abyss",
+        genres: ["Fantasy", "Adventure", "Sci-Fi"],
+        rating: 8.7, episodes: 25, year: 2017,
+        studio: "Kinema Citrus",
+        image: "https://cdn.myanimelist.net/images/anime/6/86733l.jpg",
+        description: "An orphan named Riko descends into the Abyss — a massive chasm filled with ancient relics and dangerous creatures — alongside her robot companion Reg, seeking her mother who vanished into its depths."
+    },
+    // ---- COMEDY ----
+    {
+        id: 14, title: "Spy x Family",
+        genres: ["Comedy", "Action", "Slice of Life"],
+        rating: 8.6, episodes: 37, year: 2022,
+        studio: "Wit Studio / CloverWorks",
+        image: "https://cdn.myanimelist.net/images/anime/1441/122795l.jpg",
+        description: "A spy must build a fake family to execute a mission, not knowing that his adopted daughter is a telepath and his wife is an assassin. Together, they hilariously navigate family life while hiding their true identities."
+    },
+    {
+        id: 15, title: "Gintama",
+        genres: ["Comedy", "Action", "Sci-Fi"],
+        rating: 8.9, episodes: 367, year: 2006,
+        studio: "Sunrise",
+        image: "https://cdn.myanimelist.net/images/anime/10/73274l.jpg",
+        description: "In an Edo period overrun by aliens, samurai Gintoki Sakata takes on odd jobs with his friends. Blending absurd humor with surprisingly emotional storylines and epic battles, it parodies everything from anime to pop culture."
+    },
+    {
+        id: 16, title: "Konosuba",
+        genres: ["Comedy", "Fantasy", "Adventure"],
+        rating: 8.1, episodes: 20, year: 2016,
+        studio: "Studio Deen",
+        image: "https://cdn.myanimelist.net/images/anime/8/77831l.jpg",
+        description: "After dying a pathetic death, Kazuma is reborn in a fantasy world with a useless goddess. Along with an explosion-obsessed mage and a masochistic crusader, they stumble through quests in the most dysfunctional way possible."
+    },
+    // ---- THRILLER / PSYCHOLOGICAL ----
+    {
+        id: 17, title: "Death Note",
+        genres: ["Thriller", "Psychological", "Supernatural"],
+        rating: 8.6, episodes: 37, year: 2006,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/9/9453l.jpg",
+        description: "High school genius Light Yagami discovers a supernatural notebook that kills anyone whose name is written in it. He begins eliminating criminals, attracting the attention of the enigmatic detective known only as L."
+    },
+    {
+        id: 18, title: "Steins;Gate",
+        genres: ["Thriller", "Sci-Fi", "Psychological"],
+        rating: 9.1, episodes: 24, year: 2011,
+        studio: "White Fox",
+        image: "https://cdn.myanimelist.net/images/anime/5/73199l.jpg",
+        description: "Self-proclaimed mad scientist Rintaro Okabe accidentally discovers time travel through a modified microwave. As he and his lab members experiment with sending messages to the past, they trigger devastating consequences."
+    },
+    {
+        id: 19, title: "Monster",
+        genres: ["Thriller", "Psychological", "Drama"],
+        rating: 8.9, episodes: 74, year: 2004,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/10/18793l.jpg",
+        description: "Dr. Kenzo Tenma, a brilliant surgeon, saves the life of a young boy who grows up to become a serial killer. Consumed by guilt, Tenma embarks on a journey across Europe to confront the monster he saved."
+    },
+    {
+        id: 20, title: "Psycho-Pass",
+        genres: ["Thriller", "Sci-Fi", "Psychological"],
+        rating: 8.4, episodes: 22, year: 2012,
+        studio: "Production I.G",
+        image: "https://cdn.myanimelist.net/images/anime/5/43399l.jpg",
+        description: "In a dystopian future, the Sibyl System judges citizens' mental states to predict criminal behavior. Inspector Akane Tsunemori must navigate this system while hunting a mastermind who can bypass its judgment."
+    },
+    // ---- SPORTS ----
+    {
+        id: 21, title: "Haikyuu!!",
+        genres: ["Sports", "Comedy", "Drama"],
+        rating: 8.5, episodes: 85, year: 2014,
+        studio: "Production I.G",
+        image: "https://cdn.myanimelist.net/images/anime/7/76014l.jpg",
+        description: "Short but determined Shoyo Hinata joins his high school volleyball team and forms an unlikely partnership with the genius setter Tobio Kageyama. Together, they aim to lead their team to nationals."
+    },
+    {
+        id: 22, title: "Blue Lock",
+        genres: ["Sports", "Action", "Drama"],
+        rating: 8.1, episodes: 24, year: 2022,
+        studio: "8bit",
+        image: "https://cdn.myanimelist.net/images/anime/1258/126929l.jpg",
+        description: "After Japan's World Cup failure, 300 young strikers are gathered in a prison-like facility called Blue Lock to compete and create the world's greatest egoist striker through an intense and cutthroat selection process."
+    },
+    {
+        id: 23, title: "Slam Dunk",
+        genres: ["Sports", "Comedy", "Drama"],
+        rating: 8.5, episodes: 101, year: 1993,
+        studio: "Toei Animation",
+        image: "https://cdn.myanimelist.net/images/anime/7/7540l.jpg",
+        description: "Delinquent Hanamichi Sakuragi joins the basketball team to impress a girl, but gradually develops a genuine passion for the sport. The series follows his growth from a total beginner to a valuable team player."
+    },
+    // ---- HORROR ----
+    {
+        id: 24, title: "Tokyo Ghoul",
+        genres: ["Horror", "Action", "Supernatural"],
+        rating: 7.8, episodes: 48, year: 2014,
+        studio: "Studio Pierrot",
+        image: "https://cdn.myanimelist.net/images/anime/5/64449l.jpg",
+        description: "College student Ken Kaneki becomes a half-ghoul after a deadly encounter, forced to navigate the violent underworld of flesh-eating ghouls in Tokyo while clinging to his humanity and struggling with his new monstrous appetite."
+    },
+    {
+        id: 25, title: "Parasyte: The Maxim",
+        genres: ["Horror", "Sci-Fi", "Action"],
+        rating: 8.4, episodes: 24, year: 2014,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/3/73178l.jpg",
+        description: "Parasitic aliens invade Earth by burrowing into human brains. When one fails to take over Shinichi Izumi and instead inhabits his right hand, the two must coexist and fight other parasites threatening humanity."
+    },
+    {
+        id: 26, title: "Another",
+        genres: ["Horror", "Mystery", "Supernatural"],
+        rating: 7.5, episodes: 12, year: 2012,
+        studio: "P.A. Works",
+        image: "https://cdn.myanimelist.net/images/anime/4/75509l.jpg",
+        description: "Transfer student Kouichi Sakakibara discovers a dark curse surrounding his new classroom and a mysterious girl named Mei Misaki. As classmates begin dying in gruesome ways, he races to uncover the truth behind the curse."
+    },
+    // ---- SCI-FI ----
+    {
+        id: 27, title: "Neon Genesis Evangelion",
+        genres: ["Sci-Fi", "Psychological", "Drama"],
+        rating: 8.5, episodes: 26, year: 1995,
+        studio: "Gainax",
+        image: "https://cdn.myanimelist.net/images/anime/1314/108941l.jpg",
+        description: "Teenage Shinji Ikari is recruited by his estranged father to pilot a giant bio-machine called Evangelion to fight mysterious beings known as Angels. The series explores deep themes of depression, identity, and human connection."
+    },
+    {
+        id: 28, title: "Code Geass",
+        genres: ["Sci-Fi", "Action", "Thriller"],
+        rating: 8.7, episodes: 50, year: 2006,
+        studio: "Sunrise",
+        image: "https://cdn.myanimelist.net/images/anime/5/50331l.jpg",
+        description: "Exiled prince Lelouch gains the power of Geass — the ability to command anyone to obey him. He leads a rebellion against the Holy Britannian Empire to create a better world for his sister, playing a deadly game of chess with nations."
+    },
+    {
+        id: 29, title: "Cyberpunk: Edgerunners",
+        genres: ["Sci-Fi", "Action", "Drama"],
+        rating: 8.6, episodes: 10, year: 2022,
+        studio: "Studio Trigger",
+        image: "https://cdn.myanimelist.net/images/anime/1818/126435l.jpg",
+        description: "In the dystopian Night City, street kid David Martinez becomes a cyberpunk mercenary known as an edgerunner after a series of tragic events. He pushes the limits of cybernetic enhancements while fighting to survive."
+    },
+    // ---- SLICE OF LIFE ----
+    {
+        id: 30, title: "March Comes in Like a Lion",
+        genres: ["Slice of Life", "Drama", "Sports"],
+        rating: 8.6, episodes: 44, year: 2016,
+        studio: "Shaft",
+        image: "https://cdn.myanimelist.net/images/anime/9/82538l.jpg",
+        description: "Young professional shogi player Rei Kiriyama struggles with loneliness and depression. Through the warmth of the Kawamoto sisters and fierce battles on the shogi board, he slowly learns to connect with others."
+    },
+    {
+        id: 31, title: "Violet Evergarden",
+        genres: ["Slice of Life", "Drama", "Fantasy"],
+        rating: 8.7, episodes: 13, year: 2018,
+        studio: "Kyoto Animation",
+        image: "https://cdn.myanimelist.net/images/anime/1795/95088l.jpg",
+        description: "Former child soldier Violet Evergarden becomes an Auto Memory Doll — a ghostwriter who transcribes people's feelings into letters. Through her work, she learns the meaning of love and the words her major told her before the war ended."
+    },
+    {
+        id: 32, title: "Bocchi the Rock!",
+        genres: ["Slice of Life", "Comedy", "Music"],
+        rating: 8.4, episodes: 12, year: 2022,
+        studio: "CloverWorks",
+        image: "https://cdn.myanimelist.net/images/anime/1448/127956l.jpg",
+        description: "Hitori Gotoh is a socially anxious guitar prodigy who dreams of being in a band. When she's recruited by the band Kessoku Band, she must overcome her crippling shyness to perform in front of audiences."
+    },
+    // ---- ADVENTURE ----
+    {
+        id: 33, title: "Fullmetal Alchemist: Brotherhood",
+        genres: ["Adventure", "Action", "Fantasy"],
+        rating: 9.2, episodes: 64, year: 2009,
+        studio: "Bones",
+        image: "https://cdn.myanimelist.net/images/anime/1208/94745l.jpg",
+        description: "Brothers Edward and Alphonse Elric use alchemy to search for the Philosopher's Stone to restore their bodies after a failed attempt to resurrect their mother. Their journey uncovers a vast conspiracy threatening the entire nation."
+    },
+    {
+        id: 34, title: "Hunter x Hunter (2011)",
+        genres: ["Adventure", "Action", "Fantasy"],
+        rating: 9.1, episodes: 148, year: 2011,
+        studio: "Madhouse",
+        image: "https://cdn.myanimelist.net/images/anime/1337/99013l.jpg",
+        description: "Young Gon Freecss embarks on a journey to become a Hunter and find his father, encountering friends, foes, and increasingly dangerous challenges. The series masterfully subverts shonen tropes with complex arcs."
+    },
+    {
+        id: 35, title: "One Piece",
+        genres: ["Adventure", "Action", "Comedy"],
+        rating: 8.7, episodes: 1100, year: 1999,
+        studio: "Toei Animation",
+        image: "https://cdn.myanimelist.net/images/anime/1244/138851l.jpg",
+        description: "Monkey D. Luffy sets sail to become the Pirate King by finding the legendary treasure One Piece. With his diverse crew of Straw Hat Pirates, he explores the vast seas, battling powerful enemies and forging unbreakable bonds."
+    },
+    // ---- MYSTERY ----
+    {
+        id: 36, title: "Odd Taxi",
+        genres: ["Mystery", "Drama", "Comedy"],
+        rating: 8.6, episodes: 13, year: 2021,
+        studio: "OLM / P.I.C.S.",
+        image: "https://cdn.myanimelist.net/images/anime/1981/113348l.jpg",
+        description: "Walrus taxi driver Odokawa gets entangled in a missing girl case connected to his various passengers. What seems like a quirky animal show quickly becomes an intricate mystery thriller with interconnected storylines."
+    },
+    {
+        id: 37, title: "The Promised Neverland",
+        genres: ["Mystery", "Thriller", "Horror"],
+        rating: 8.5, episodes: 12, year: 2019,
+        studio: "CloverWorks",
+        image: "https://cdn.myanimelist.net/images/anime/1830/118780l.jpg",
+        description: "Orphans living in a seemingly idyllic orphanage discover the horrifying truth about their existence. Led by the brilliant Emma, Norman, and Ray, they plot a daring escape from their sinister caretakers."
+    },
+    {
+        id: 38, title: "Erased",
+        genres: ["Mystery", "Thriller", "Drama"],
+        rating: 8.3, episodes: 12, year: 2016,
+        studio: "A-1 Pictures",
+        image: "https://cdn.myanimelist.net/images/anime/10/77957l.jpg",
+        description: "Satoru Fujinuma possesses the ability to travel back in time moments before a life-threatening event. When his mother is murdered, he's sent back 18 years to prevent a serial kidnapping that started everything."
+    },
+    // ---- SUPERNATURAL ----
+    {
+        id: 39, title: "Mob Psycho 100",
+        genres: ["Supernatural", "Action", "Comedy"],
+        rating: 8.6, episodes: 37, year: 2016,
+        studio: "Bones",
+        image: "https://cdn.myanimelist.net/images/anime/8/80356l.jpg",
+        description: "Shigeo 'Mob' Kageyama is an extremely powerful psychic who suppresses his emotions to control his powers. Working under a con-man spirit medium, Mob tries to live a normal life while his psychic energy builds to explosive levels."
+    },
+    {
+        id: 40, title: "Noragami",
+        genres: ["Supernatural", "Action", "Comedy"],
+        rating: 8.0, episodes: 25, year: 2014,
+        studio: "Bones",
+        image: "https://cdn.myanimelist.net/images/anime/9/73783l.jpg",
+        description: "Yato is a minor deity who dreams of having millions of worshippers. When a high school girl accidentally becomes connected to the spirit world, she joins Yato on his quest to become a renowned god."
+    },
+    // ---- DRAMA ----
+    {
+        id: 41, title: "A Silent Voice",
+        genres: ["Drama", "Romance", "Slice of Life"],
+        rating: 9.0, episodes: 1, year: 2016,
+        studio: "Kyoto Animation",
+        image: "https://cdn.myanimelist.net/images/anime/1122/96435l.jpg",
+        description: "Former bully Shoya Ishida seeks to make amends with Shoko Nishimiya, a deaf girl he tormented in elementary school. This powerful film explores themes of redemption, disability, depression, and the courage to reconnect."
+    },
+    {
+        id: 42, title: "Clannad: After Story",
+        genres: ["Drama", "Romance", "Slice of Life"],
+        rating: 9.0, episodes: 24, year: 2008,
+        studio: "Kyoto Animation",
+        image: "https://cdn.myanimelist.net/images/anime/1299/110774l.jpg",
+        description: "Following Tomoya and Nagisa after high school as they face adult responsibilities, marriage, parenthood, and devastating loss. Widely regarded as one of the most emotionally impactful anime ever created."
+    },
+    // ---- MUSIC ----
+    {
+        id: 43, title: "Given",
+        genres: ["Music", "Romance", "Drama"],
+        rating: 8.2, episodes: 11, year: 2019,
+        studio: "Lerche",
+        image: "https://cdn.myanimelist.net/images/anime/1236/106612l.jpg",
+        description: "Guitarist Ritsuka discovers that Mafuyu carries a guitar with a broken string and a painful secret. As Mafuyu joins their band, music becomes the bridge for unspoken emotions and a tender romance blossoms."
+    },
+    {
+        id: 44, title: "Kids on the Slope",
+        genres: ["Music", "Drama", "Romance"],
+        rating: 8.3, episodes: 12, year: 2012,
+        studio: "MAPPA",
+        image: "https://cdn.myanimelist.net/images/anime/1427/96696l.jpg",
+        description: "In 1960s Japan, honor student Kaoru bonds with delinquent Sentaro over their shared love of jazz. Directed by Shinichiro Watanabe, this series beautifully weaves music, friendship, and first love into an unforgettable story."
+    }
+];
+
+// ===================================
+// 🎨 ALL GENRES WITH EMOJIS
+// ===================================
+const genres = [
+    { name: "All", emoji: "🌟" },
+    { name: "Action", emoji: "⚔️" },
+    { name: "Romance", emoji: "💕" },
+    { name: "Fantasy", emoji: "🧙" },
+    { name: "Comedy", emoji: "😂" },
+    { name: "Thriller", emoji: "🔪" },
+    { name: "Psychological", emoji: "🧠" },
+    { name: "Sci-Fi", emoji: "🚀" },
+    { name: "Horror", emoji: "👻" },
+    { name: "Sports", emoji: "🏐" },
+    { name: "Slice of Life", emoji: "🍵" },
+    { name: "Adventure", emoji: "🗺️" },
+    { name: "Mystery", emoji: "🔍" },
+    { name: "Supernatural", emoji: "👁️" },
+    { name: "Drama", emoji: "🎭" },
+    { name: "Music", emoji: "🎵" }
+];
+
+let activeGenre = "All";
+
+// ===================================
+// 🌟 INITIALIZE
+// ===================================
+document.addEventListener('DOMContentLoaded', () => {
+    createStars();
+    createGenreButtons();
+    renderAnimeGrid("All");
+    createCarousel();
+    createHeroImages();
+});
+
+// ===================================
+// ✨ BACKGROUND STARS
+// ===================================
+function createStars() {
+    const bg = document.getElementById('bgAnimation');
+    for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+        star.style.setProperty('--brightness', (0.3 + Math.random() * 0.7));
+        star.style.animationDelay = Math.random() * 4 + 's';
+        bg.appendChild(star);
+    }
+    // Add a few shooting stars
+    for (let i = 0; i < 3; i++) {
+        const shoot = document.createElement('div');
+        shoot.className = 'shooting-star';
+        shoot.style.top = Math.random() * 40 + '%';
+        shoot.style.left = Math.random() * 50 + '%';
+        shoot.style.animationDelay = (i * 5 + Math.random() * 3) + 's';
+        shoot.style.animationDuration = (3 + Math.random() * 3) + 's';
+        bg.appendChild(shoot);
+    }
+}
+
+// ===================================
+// 🖼️ HERO FLOATING IMAGES
+// ===================================
+function createHeroImages() {
+    const container = document.getElementById('heroImages');
+    const featured = [33, 10, 2, 18, 14]; // FMA:B, Frieren, Demon Slayer, Steins;Gate, Spy x Family
+    featured.forEach((id, i) => {
+        const anime = animeDatabase.find(a => a.id === id);
+        if (!anime) return;
+        const card = document.createElement('div');
+        card.className = 'hero-img-card';
+        card.style.setProperty('--float-dur', (3 + i * 0.5) + 's');
+        card.style.setProperty('--float-delay', (i * 0.3) + 's');
+        card.innerHTML = `<img src="${anime.image}" alt="${anime.title}" loading="lazy">`;
+        container.appendChild(card);
+    });
+}
+
+// ===================================
+// 🎮 GENRE BUTTONS
+// ===================================
+function createGenreButtons() {
+    const container = document.getElementById('genreFilter');
+    genres.forEach(g => {
+        const btn = document.createElement('button');
+        btn.className = `genre-btn ${g.name === 'All' ? 'active' : ''}`;
+        btn.innerHTML = `<span class="emoji">${g.emoji}</span>${g.name}`;
+        btn.onclick = () => selectGenre(g.name, btn);
+        container.appendChild(btn);
+    });
+}
+
+function selectGenre(genre, btn) {
+    activeGenre = genre;
+    document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show loader briefly for effect
+    const loader = document.getElementById('loader');
+    const grid = document.getElementById('animeGrid');
+    const noResults = document.getElementById('noResults');
+
+    grid.innerHTML = '';
+    noResults.classList.remove('active');
+    loader.classList.add('active');
+
+    setTimeout(() => {
+        loader.classList.remove('active');
+        renderAnimeGrid(genre);
+    }, 400);
+}
+
+// ===================================
+// 📋 RENDER ANIME GRID
+// ===================================
+function renderAnimeGrid(genre) {
+    const grid = document.getElementById('animeGrid');
+    const noResults = document.getElementById('noResults');
+    grid.innerHTML = '';
+
+    let filtered = genre === 'All'
+        ? [...animeDatabase]
+        : animeDatabase.filter(a => a.genres.includes(genre));
+
+    if (filtered.length === 0) {
+        noResults.classList.add('active');
+        return;
+    }
+
+    noResults.classList.remove('active');
+
+    // Shuffle for variety
+    filtered.sort(() => Math.random() - 0.5);
+
+    filtered.forEach(anime => {
+        const card = document.createElement('div');
+        card.className = 'anime-card';
+        card.onclick = () => openModal(anime);
+        card.innerHTML = `
+            <div class="card-image">
+                <img src="${anime.image}" alt="${anime.title}" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/300x400/1a1a2e/ff2d95?text=${encodeURIComponent(anime.title)}'">
+                <div class="overlay"></div>
+                <div class="rating"><span class="star">★</span> ${anime.rating}</div>
+                <div class="episode-badge">${anime.episodes === 1 ? 'Movie' : anime.episodes + ' EP'}</div>
+            </div>
+            <div class="card-body">
+                <h3>${anime.title}</h3>
+                <div class="genres">
+                    ${anime.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                </div>
+                <p class="description">${anime.description}</p>
+                <div class="card-footer">
+                    <span class="studio">${anime.studio}</span>
+                    <span class="year">${anime.year}</span>
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+// ===================================
+// 🎠 CAROUSEL
+// ===================================
+function createCarousel() {
+    const track = document.getElementById('carouselTrack');
+    const topAnime = [...animeDatabase].sort((a, b) => b.rating - a.rating).slice(0, 15);
+    // Duplicate for infinite scroll
+    const items = [...topAnime, ...topAnime];
+    items.forEach(anime => {
+        const card = document.createElement('div');
+        card.className = 'carousel-card';
+        card.onclick = () => openModal(anime);
+        card.innerHTML = `
+            <img src="${anime.image}" alt="${anime.title}" loading="lazy"
+                 onerror="this.src='https://via.placeholder.com/200x280/1a1a2e/ff2d95?text=${encodeURIComponent(anime.title)}'">
+            <div class="carousel-info">
+                <h4>${anime.title}</h4>
+            </div>
+        `;
+        track.appendChild(card);
+    });
+}
+
+// ===================================
+// 📖 MODAL
+// ===================================
+function openModal(anime) {
+    const overlay = document.getElementById('modalOverlay');
+    document.getElementById('modalImage').src = anime.image;
+    document.getElementById('modalTitle').textContent = anime.title;
+    document.getElementById('modalDescription').textContent = anime.description;
+
+    document.getElementById('modalMeta').innerHTML = `
+        <span>📅 <span class="highlight">${anime.year}</span></span>
+        <span>🎬 <span class="highlight">${anime.episodes === 1 ? 'Movie' : anime.episodes + ' Episodes'}</span></span>
+        <span>🎨 <span class="highlight">${anime.studio}</span></span>
+    `;
+
+    document.getElementById('modalGenres').innerHTML = anime.genres
+        .map(g => {
+            const genreObj = genres.find(ge => ge.name === g);
+            return `<span class="genre-tag">${genreObj ? genreObj.emoji : '🔹'} ${g}</span>`;
+        }).join('');
+
+    document.getElementById('modalStats').innerHTML = `
+        <div class="stat-box">
+            <div class="stat-value">★ ${anime.rating}</div>
+            <div class="stat-label">Rating</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">${anime.episodes}</div>
+            <div class="stat-label">${anime.episodes === 1 ? 'Movie' : 'Episodes'}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">${anime.year}</div>
+            <div class="stat-label">Year</div>
+        </div>
+    `;
+
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) {
+        closeModalDirect();
+    }
+}
+
+function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// ===================================
+// 🎲 RANDOM RECOMMENDATION
+// ===================================
+function randomRecommend() {
+    const container = document.getElementById('randomResult');
+    container.innerHTML = '<div class="loader active"><div class="spinner"></div></div>';
+
+    setTimeout(() => {
+        const anime = animeDatabase[Math.floor(Math.random() * animeDatabase.length)];
+        container.innerHTML = '';
+
+        const card = document.createElement('div');
+        card.className = 'anime-card';
+        card.style.animation = 'cardIn 0.5s forwards';
+        card.onclick = () => openModal(anime);
+        card.innerHTML = `
+            <div class="card-image">
+                <img src="${anime.image}" alt="${anime.title}"
+                     onerror="this.src='https://via.placeholder.com/300x400/1a1a2e/ff2d95?text=${encodeURIComponent(anime.title)}'">
+                <div class="overlay"></div>
+                <div class="rating"><span class="star">★</span> ${anime.rating}</div>
+                <div class="episode-badge">${anime.episodes === 1 ? 'Movie' : anime.episodes + ' EP'}</div>
+            </div>
+            <div class="card-body">
+                <h3>${anime.title}</h3>
+                <div class="genres">
+                    ${anime.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                </div>
+                <p class="description">${anime.description}</p>
+                <div class="card-footer">
+                    <span class="studio">${anime.studio}</span>
+                    <span class="year">${anime.year}</span>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }, 600);
+}
+
+// ===================================
+// 📱 NAV TOGGLE
+// ===================================
+function toggleNav() {
+    document.getElementById('navLinks').classList.toggle('open');
+}
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Close modal on Escape
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModalDirect();
+});
+</script>
+
+</body>
+</html>
